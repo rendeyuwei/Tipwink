@@ -15,6 +15,8 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "rendeyuwei/Tipwink"
+GITHUB_ZIP_NAME = "Tipwink-macOS-arm64.zip"
+GITHUB_ZIP_LABEL = "Tipwink for Mac · Apple silicon · ZIP"
 PUBLIC_BUCKET = "tipwink-updates-6ee43e7763"
 PUBLIC_REGION = "cn-hongkong"
 PUBLIC_PREFIX = "public/stable"
@@ -82,6 +84,21 @@ def gh(*args):
     return run("GitHub release step", "gh", *args)
 
 
+def github_release_notes(tag, notes):
+    link = f"https://github.com/{REPO}/releases/download/{tag}/{GITHUB_ZIP_NAME}"
+    header = (
+        f"## [下载 Mac 版 · Download for Mac]({link})\n\n"
+        "**Apple 芯片 Mac · macOS 26 或更新版本**  \n"
+        "**Apple silicon · macOS 26 or later**\n\n"
+        "解压后，将 `Tipwink.app` 拖到「应用程序」并打开。  \n"
+        "Unzip, drag `Tipwink.app` to Applications, and open it."
+    )
+    notes = notes.strip("\r\n")
+    if notes == header or notes.startswith(f"{header}\n\n"):
+        return notes + "\n"
+    return f"{header}\n\n{notes}\n" if notes.strip() else f"{header}\n"
+
+
 def remote_release(tag):
     raw = gh("api", "--hostname", "github.com", f"repos/{REPO}/releases", "--paginate", "--slurp")
     rows = [row for page in json.loads(raw) for row in page if row.get("tag_name") == tag]
@@ -119,7 +136,7 @@ def promote(args, tmp):
             "Require a dedicated formal OSS path and Sparkle Keychain account.")
     base = f"https://{cfg['bucket']}.{cfg['endpoint']}/{cfg['prefix']}"
     feed_url = base + "/appcast.xml"
-    zip_path, cast_path = tmp / "Tipwink-macOS-arm64.zip", tmp / "appcast.xml"
+    zip_path, cast_path = tmp / GITHUB_ZIP_NAME, tmp / "appcast.xml"
     shutil.copyfile(args.zip, zip_path)
     shutil.copyfile(args.appcast, cast_path)
     sha = digest(zip_path)
@@ -177,13 +194,18 @@ def promote(args, tmp):
     assets = [a for a in release["assets"] if a.get("name") == zip_path.name]
     require(len(assets) <= 1, "Unexpected duplicate GitHub ZIP.")
     if not assets and release["draft"]:
-        gh("release", "upload", tag, zip_path, "--repo", REPO)
+        gh("release", "upload", tag, f"{zip_path}#{GITHUB_ZIP_LABEL}", "--repo", REPO)
     gh_copy = tmp / "github"
     gh_copy.mkdir()
     gh("release", "download", tag, "--repo", REPO, "--pattern", zip_path.name, "--dir", gh_copy)
     require(digest(gh_copy / zip_path.name) == sha, "GitHub ZIP differs; do not overwrite.")
     if release["draft"]:
-        gh("release", "edit", tag, "--draft=false", "--latest", "--repo", REPO)
+        if assets and assets[0].get("label") != GITHUB_ZIP_LABEL:
+            gh("api", "--hostname", "github.com", "--method", "PATCH",
+               f"repos/{REPO}/releases/assets/{assets[0]['id']}", "-f", f"label={GITHUB_ZIP_LABEL}")
+        notes = tmp / "github-release-notes.md"
+        notes.write_text(github_release_notes(tag, release.get("body") or ""), encoding="utf-8")
+        gh("release", "edit", tag, "--notes-file", notes, "--draft=false", "--latest", "--repo", REPO)
     require(tag_sha(tag) == git_main, "Published GitHub tag points at another commit.")
     published = remote_release(tag)
     require(published and published["draft"] is False and published["prerelease"] is False,

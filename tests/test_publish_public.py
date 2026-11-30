@@ -19,6 +19,18 @@ class PromotionTests(unittest.TestCase):
     def validate(self, previous):
         promotion.valid_receipt(self.receipt, "a" * 64, "0.7.1", 16, previous, "b" * 40)
 
+    def test_github_notes_start_with_the_versioned_mac_download(self):
+        notes = "## 简体中文\n\n- 新增应用内更新。\n\n## English\n\n- In-app updates."
+        body = promotion.github_release_notes("v0.7.1", notes)
+        download = "https://github.com/rendeyuwei/Tipwink/releases/download/v0.7.1/Tipwink-macOS-arm64.zip"
+        self.assertEqual(body.splitlines()[0], f"## [下载 Mac 版 · Download for Mac]({download})")
+        self.assertIn("Apple silicon · macOS 26 or later", body)
+        self.assertTrue(body.endswith(f"\n\n{notes}\n"))
+
+    def test_github_notes_reuse_an_existing_download_header(self):
+        body = promotion.github_release_notes("v0.7.1", "Release notes.\n")
+        self.assertEqual(promotion.github_release_notes("v0.7.1", body), body)
+
     def test_bootstrap_and_normal_receipt(self):
         self.validate(None)
         self.validate(("0.7.0", 15))
