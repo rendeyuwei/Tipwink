@@ -46,7 +46,7 @@ export const copy = {
     steps: [
       { title: "Move it to Applications", detail: "Unzip the download, then drag Tipwink.app to Applications and open it." },
       { title: "Choose a theme", detail: "Try clicks, links, and text. Use the size slider to set the cursor between 75% and 150%." },
-      { title: "Apply it to the desktop", detail: "Choose 应用到桌面 (Apply to Desktop). Use 恢复原光标 (Restore Original Cursor) in the menu bar to switch back." },
+      { title: "Apply it to the desktop", detail: "Choose Apply to Desktop. Version 0.7.2 restores the Cursor menu when the theme library is in front. Choose Cursor → Restore Original Cursor to switch back." },
     ],
     update: "On Tipwink 0.7.1 or later, choose Check for Updates… from the Tipwink menu bar icon. If you’re using an older public release without an update feed, quit Tipwink, unzip the latest download, and replace Tipwink.app in Applications once.",
     releaseNotes: "Release notes",
@@ -94,7 +94,7 @@ export const copy = {
     steps: [
       { title: "移到「应用程序」", detail: "解压下载的 ZIP，将 Tipwink.app 拖到「应用程序」并打开。" },
       { title: "选一套主题", detail: "在试用区点按、测试链接和选字。光标大小可在 75% 至 150% 之间调整。" },
-      { title: "应用到桌面", detail: "点击「应用到桌面」。想换回原光标时，在菜单栏点「恢复原光标」。" },
+      { title: "应用到桌面", detail: "点击「应用到桌面」。0.7.2 恢复了左上角的「光标」菜单。主题库在前台时，选择「光标」→「恢复原光标」即可换回原来的样式。" },
     ],
     update: "从 0.7.1 起，点击纸尖的菜单栏图标，选择「检查更新…」。使用 0.7.0 等没有更新源的旧版时，只需手动替换一次。先退出纸尖，解压最新安装包，再替换「应用程序」里的 Tipwink.app。",
     releaseNotes: "发行说明",
