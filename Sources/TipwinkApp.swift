@@ -177,6 +177,8 @@ struct TipwinkApp: App {
     var body: some Scene {
         Window("Tipwink", id: "library") {
             LibraryView(library: library)
+                .onAppear { NSApp.setActivationPolicy(.regular) }
+                .onDisappear { NSApp.setActivationPolicy(.accessory) }
         }
         .defaultSize(width: 884, height: 600)
         .windowResizability(.contentMinSize)
