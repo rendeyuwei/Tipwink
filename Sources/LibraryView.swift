@@ -151,7 +151,7 @@ struct LibraryView: View {
                 Label("Size", systemImage: "arrow.up.left.and.arrow.down.right")
                     .font(.system(size: 13, weight: .medium))
                     .frame(width: 68, alignment: .leading)
-                Slider(value: $library.settings.scale, in: 0.75...1.5, step: 0.05) { Text("Cursor Size") }
+                Slider(value: $library.settings.scale, in: ThemeSettings.scaleRange, step: 0.05) { Text("Cursor Size") }
                     .labelsHidden()
                     .accessibilityIdentifier("cursor-size")
                 Text(library.settings.scale.formatted(.percent.precision(.fractionLength(0))))

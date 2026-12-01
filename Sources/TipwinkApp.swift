@@ -34,7 +34,8 @@ final class ThemeLibrary {
     private init() {
         if let data = UserDefaults.standard.data(forKey: preferencesKey),
            var saved = try? JSONDecoder().decode(ThemeSettings.self, from: data), saved.scale.isFinite {
-            saved.scale = min(1.5, max(0.75, saved.scale))
+            let range = ThemeSettings.scaleRange
+            saved.scale = min(range.upperBound, max(range.lowerBound, saved.scale))
             settings = saved
         } else {
             settings = ThemeSettings()

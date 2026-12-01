@@ -15,7 +15,7 @@ Apple silicon · macOS 26 or later
 ## Get started
 
 1. Download and unzip `Tipwink-macOS-arm64.zip`. Move `Tipwink.app` to Applications and open it.
-2. Choose a theme. Try clicking, hovering over the sample link, selecting text, and dragging in the preview. The size slider ranges from 75% to 150%.
+2. Choose a theme. Try clicking, hovering over the sample link, selecting text, and dragging in the preview. The size slider ranges from 50% to 150%. At 100%, the visible artwork of every cursor measures 28 points along its longest side.
 3. Choose **Apply to Desktop** (应用到桌面). Once applied, changes to the theme, style, breed, size, and colors take effect as you make them.
 
 The menu bar icon lets you reopen the library and switch themes. Choose **Restore Original Cursor** (恢复原光标) in the library or the menu bar to switch back.

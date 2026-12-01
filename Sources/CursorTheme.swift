@@ -143,6 +143,8 @@ struct RGB: Codable, Equatable {
 }
 
 struct ThemeSettings: Codable, Equatable {
+    static let scaleRange = 0.5...1.5
+
     var theme: CursorTheme = .paperCat
     var scale: Double = 1
     var fill = RGB(0xFF78AE)
@@ -156,13 +158,17 @@ struct ThemeSettings: Codable, Equatable {
         CGSize(width: (32 * scale).rounded(), height: (36 * scale).rounded())
     }
 
-    func hotSpot(for role: CursorRole) -> CGPoint {
-        let base = switch (theme, role) {
+    func designHotSpot(for role: CursorRole) -> CGPoint {
+        switch (theme, role) {
         case (.paperCat, .arrow) where paperCatStyle == .catOnly: CursorRole.catEar
         case (.pencil, .arrow): CursorRole.pencilTip
         default: role.hotSpot
         }
-        return CGPoint(x: base.x * imageSize.width / 32, y: base.y * imageSize.height / 36)
+    }
+
+    func hotSpot(for role: CursorRole) -> CGPoint {
+        let point = designHotSpot(for: role)
+        return CGPoint(x: point.x * scale, y: point.y * scale)
     }
 
     func hasSameAppearance(as other: ThemeSettings) -> Bool {
@@ -192,6 +198,29 @@ extension ThemeSettings {
 }
 
 enum CursorArtwork {
+    // Longest visible edge of the original drawing, including its outline, in design points.
+    private static func designLength(_ settings: ThemeSettings, role: CursorRole) -> CGFloat {
+        let lengths: (arrow: CGFloat, link: CGFloat, text: CGFloat) = switch settings.theme {
+        case .paperCat:
+            switch (settings.paperCatStyle, settings.paperCatBreed) {
+            case (.classic, .orangeTabby): (28.6, 31.5, 26.1)
+            case (.classic, .britishBlue): (29.0, 31.5, 26.1)
+            case (.classic, .ragdoll):     (28.8, 31.5, 26.1)
+            case (.catOnly, .orangeTabby): (28.6, 31.8, 26.1)
+            case (.catOnly, .britishBlue): (30.0, 32.3, 26.1)
+            case (.catOnly, .ragdoll):     (29.8, 32.0, 26.1)
+            }
+        case .pixelJelly: (31.2, 32.2, 28.2)
+        case .twoTone:    (29.0, 29.0, 26.0)
+        case .pencil:     (25.3, 29.6, 23.8)
+        }
+        switch role {
+        case .arrow: return lengths.arrow
+        case .link: return lengths.link
+        case .text: return lengths.text
+        }
+    }
+
     static func bitmap(
         _ settings: ThemeSettings, role: CursorRole, expression: CatExpression = .open, pixelsPerPoint: Int
     ) -> CGImage? {
@@ -204,8 +233,15 @@ enum CursorArtwork {
             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
         ) else { return nil }
 
+        let pixelsPerDesignPoint = CGFloat(pixelsPerPoint) * settings.scale
+        let anchor = settings.designHotSpot(for: role)
+        let fit = 28 / designLength(settings, role: role)
         context.translateBy(x: 0, y: CGFloat(height))
-        context.scaleBy(x: CGFloat(width) / 32, y: -CGFloat(height) / 36)
+        context.scaleBy(x: pixelsPerDesignPoint, y: -pixelsPerDesignPoint)
+        // Fit the visible silhouette around the click point so open and blinking frames stay aligned.
+        context.translateBy(x: anchor.x, y: anchor.y)
+        context.scaleBy(x: fit, y: fit)
+        context.translateBy(x: -anchor.x, y: -anchor.y)
         draw(settings, role: role, expression: expression, in: context)
         return context.makeImage()
     }
